@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { createInterface } from "node:readline";
+import { createInterface, } from "node:readline";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { AsyncQueue } from "./async-queue.js";
@@ -85,7 +85,13 @@ export class StdioRpcClient {
         this.requestEventQueues.set(id, queues);
         let completed = false;
         const response = this.requestWithId(id, method, params);
-        response.then(() => { completed = true; queue.close(); }, (error) => { completed = true; queue.fail(error); });
+        response.then(() => {
+            completed = true;
+            queue.close();
+        }, (error) => {
+            completed = true;
+            queue.fail(error);
+        });
         try {
             for await (const event of queue)
                 yield event;
@@ -149,7 +155,7 @@ export class StdioRpcClient {
             this.pending.delete(id);
             throw error;
         }
-        return await promise;
+        return (await promise);
     }
     handleLine(line) {
         let message;
@@ -169,7 +175,8 @@ export class StdioRpcClient {
         }
         if (message.jsonrpc !== "2.0")
             return;
-        if (typeof message.method === "string" && message.method === "host.tool.cancel") {
+        if (typeof message.method === "string" &&
+            message.method === "host.tool.cancel") {
             const params = message.params;
             if (params && typeof params === "object" && !Array.isArray(params)) {
                 const callbackId = String(params.request_id ?? "");
@@ -195,7 +202,9 @@ export class StdioRpcClient {
                 try {
                     listener(event);
                 }
-                catch { /* UI listeners must not break RPC. */ }
+                catch {
+                    /* UI listeners must not break RPC. */
+                }
             }
             return;
         }
@@ -232,7 +241,9 @@ export class StdioRpcClient {
             if (!record)
                 throw new RpcError(-32601, `No TypeScript handler registered for tool '${name}'`);
             const arguments_ = values.arguments;
-            if (!arguments_ || typeof arguments_ !== "object" || Array.isArray(arguments_)) {
+            if (!arguments_ ||
+                typeof arguments_ !== "object" ||
+                Array.isArray(arguments_)) {
                 throw new RpcError(-32602, "Tool arguments must be an object");
             }
             const controller = new AbortController();
@@ -240,7 +251,8 @@ export class StdioRpcClient {
             this.activeHostCalls.set(callbackId, controller);
             try {
                 const result = await record.handler(arguments_, {
-                    agentId, signal: controller.signal,
+                    agentId,
+                    signal: controller.signal,
                 });
                 await this.write({ jsonrpc: "2.0", id, result: result ?? null });
             }
@@ -253,8 +265,13 @@ export class StdioRpcClient {
                 ? error
                 : new RpcError(-32010, error instanceof Error ? error.message : String(error));
             await this.write({
-                jsonrpc: "2.0", id,
-                error: { code: rpcError.code, message: rpcError.message, data: rpcError.data },
+                jsonrpc: "2.0",
+                id,
+                error: {
+                    code: rpcError.code,
+                    message: rpcError.message,
+                    data: rpcError.data,
+                },
             });
         }
     }

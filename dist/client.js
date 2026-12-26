@@ -43,18 +43,47 @@ export class ArcInferenceClient {
             retrieve: async (query, options = {}) => await this.call("memory.retrieve", { query, ...options }),
             ingest: async (drafts, options = {}) => await this.call("memory.ingest", { drafts, ...options }),
             remember: async (content, fields = {}) => await this.call("memory.remember", { content, ...fields }),
-            rememberFact: async (subject, predicate, object, fields = {}) => await this.call("memory.remember_fact", { subject, predicate, object, ...fields }),
+            rememberFact: async (subject, predicate, object, fields = {}) => await this.call("memory.remember_fact", {
+                subject,
+                predicate,
+                object,
+                ...fields,
+            }),
             rememberEpisode: async (content, fields = {}) => await this.call("memory.remember_episode", { content, ...fields }),
-            rememberPreference: async (subject, preference, fields = {}) => await this.call("memory.remember_preference", { subject, preference, ...fields }),
-            rememberProcedure: async (title, instructions, fields = {}) => await this.call("memory.remember_procedure", { title, instructions, ...fields }),
+            rememberPreference: async (subject, preference, fields = {}) => await this.call("memory.remember_preference", {
+                subject,
+                preference,
+                ...fields,
+            }),
+            rememberProcedure: async (title, instructions, fields = {}) => await this.call("memory.remember_procedure", {
+                title,
+                instructions,
+                ...fields,
+            }),
             list: async (options = {}) => await this.call("memory.list_memories", options),
-            get: async (memoryId, options = {}) => await this.call("memory.get_memory", { memory_id: memoryId, ...options }),
-            update: async (memoryId, fields) => await this.call("memory.update_memory", { memory_id: memoryId, ...fields }),
+            get: async (memoryId, options = {}) => await this.call("memory.get_memory", {
+                memory_id: memoryId,
+                ...options,
+            }),
+            update: async (memoryId, fields) => await this.call("memory.update_memory", {
+                memory_id: memoryId,
+                ...fields,
+            }),
             archive: async (memoryId, namespace = "default") => await this.call("memory.archive", { memory_id: memoryId, namespace }),
             forget: async (memoryId, namespace = "default") => await this.call("memory.forget", { memory_id: memoryId, namespace }),
             stats: async (namespace = "default") => await this.call("memory.stats", { namespace }),
-            setPersonaEntry: async (category, key, content, options = {}) => await this.call("memory.set_persona_entry", { category, key, content, ...options }),
-            setDirective: async (scope, key, content, options = {}) => await this.call("memory.set_directive", { scope, key, content, ...options }),
+            setPersonaEntry: async (category, key, content, options = {}) => await this.call("memory.set_persona_entry", {
+                category,
+                key,
+                content,
+                ...options,
+            }),
+            setDirective: async (scope, key, content, options = {}) => await this.call("memory.set_directive", {
+                scope,
+                key,
+                content,
+                ...options,
+            }),
         };
         this.runtime = {
             status: async () => await this.call("runtime.status"),
@@ -126,11 +155,19 @@ export class ArcInferenceClient {
     }
     async createAgent(options) {
         const tools = options.tools ?? [];
-        const wireTools = tools.map(({ name, description, parameters }) => ({ name, description, parameters }));
-        const { tools: _localTools, ...agentOptions } = options;
+        const wireTools = tools.map(({ name, description, parameters }) => ({
+            name,
+            description,
+            parameters,
+        }));
+        const { tools: _localTools, workspace, capabilities, ...agentOptions } = options;
         const result = await this.call("agent.create", {
             options: agentOptions,
             tools: wireTools,
+            ...(workspace ? { workspace: workspace } : {}),
+            ...(capabilities
+                ? { capabilities: capabilities }
+                : {}),
         });
         for (const tool of tools) {
             this.rpc.registerHostTool(result.agent_id, tool.name, tool.execute);

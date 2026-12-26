@@ -204,3 +204,12 @@ See the [TypeScript API reference](docs/API.md) for the complete frontend API an
 ## License
 
 TODO: choose and add the repository license before publishing this package.
+
+### Native Agent capabilities
+
+The Python worker exposes SDK-owned Agent tools for Notes, ARC Memory,
+workspace-confined file operations, the Linux Bubblewrap sandbox and Python
+package management. No TypeScript callback is required for these built-in
+capabilities. Configure them when creating an Agent and enable/disable them
+later without recreating the Agent. See the [API guide](docs/API.md#native-agent-capabilities)
+for the capability matrix, direct TypeScript APIs and security boundaries.

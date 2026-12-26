@@ -1,5 +1,5 @@
 import type { StdioRpcClient } from "./rpc-client.js";
-import type { AgentCallOptions, AgentCompactionResult, AgentCreateOptions, AgentCreateResult, AgentInfo, AgentMessage, AgentResult, RpcEvent, RpcToolDefinition } from "./types.js";
+import type { AgentCallOptions, AgentCapabilityName, AgentCapabilitySelection, AgentCapabilitiesState, AgentCompactionResult, AgentCreateOptions, AgentCreateResult, AgentInfo, AgentMessage, AgentResult, FileListResult, FileReadResult, FileWriteResult, PythonPackageResult, SandboxProcessInfo, SandboxProcessOutput, SandboxProcessStatus, SandboxRunResult, SandboxStatus, RpcEvent, RpcToolDefinition } from "./types.js";
 export interface AgentHandleOptions extends AgentCreateOptions {
     tools?: RpcToolDefinition[];
 }
@@ -8,8 +8,58 @@ export declare class ArcAgent {
     readonly registeredTools: string[];
     private toolSurface;
     get availableTools(): string[];
-    readonly memoryEnabled: boolean;
-    readonly notesEnabled: boolean;
+    memoryEnabled: boolean;
+    notesEnabled: boolean;
+    private capabilitySnapshot?;
+    /** List and dynamically change native SDK capabilities without recreating this Agent. */
+    readonly capabilities: {
+        list: () => Promise<AgentCapabilitiesState>;
+        enable: (selection: AgentCapabilitySelection) => Promise<AgentCapabilitiesState>;
+        disable: (selection: AgentCapabilitySelection) => Promise<AgentCapabilitiesState>;
+        set: (names: readonly AgentCapabilityName[]) => Promise<AgentCapabilitiesState>;
+    };
+    /** Direct SDK File API access, gated by the Agent's `files` capability. */
+    readonly files: {
+        read: (path: string, options?: {
+            profile?: "agent" | "document" | "code";
+            query?: string;
+        }) => Promise<FileReadResult>;
+        write: (path: string, content: string, options?: {
+            createParents?: boolean;
+        }) => Promise<FileWriteResult>;
+        list: (options?: {
+            pattern?: string;
+            limit?: number;
+        }) => Promise<FileListResult>;
+    };
+    /** Direct access to the SDK's fail-closed Linux Bubblewrap sandbox. */
+    readonly sandbox: {
+        status: () => Promise<SandboxStatus>;
+        run: (command: string | string[], options?: {
+            cwd?: string;
+            timeoutS?: number;
+            env?: Record<string, string>;
+        }) => Promise<SandboxRunResult>;
+        startProcess: (command: string | string[], options?: {
+            cwd?: string;
+            env?: Record<string, string>;
+        }) => Promise<SandboxProcessInfo>;
+        processStatus: (processId: string) => Promise<SandboxProcessStatus>;
+        processOutput: (processId: string) => Promise<SandboxProcessOutput>;
+        stopProcess: (processId: string, options?: {
+            graceS?: number;
+        }) => Promise<SandboxProcessStatus>;
+    };
+    /** Python packages installed in the workspace-persistent sandbox venv. */
+    readonly packages: {
+        install: (packageSpec: string, options?: {
+            upgrade?: boolean;
+        }) => Promise<PythonPackageResult>;
+        list: () => Promise<PythonPackageResult>;
+        uninstall: (packageName: string) => Promise<PythonPackageResult>;
+        clearCache: () => Promise<Record<string, unknown>>;
+        resetEnvironment: () => Promise<Record<string, unknown>>;
+    };
     private readonly rpc;
     private closed;
     readonly notes: {
@@ -41,6 +91,10 @@ export declare class ArcAgent {
         release: () => Promise<unknown>;
     };
     constructor(rpc: StdioRpcClient, result: AgentCreateResult);
+    /** Last known server-side capability state returned by create/list/toggle operations. */
+    get capabilityState(): AgentCapabilitiesState | undefined;
+    private capabilityNames;
+    private applyCapabilityState;
     info(): Promise<AgentInfo>;
     messages(): Promise<AgentMessage[]>;
     compact(options?: {

@@ -14,7 +14,11 @@ export class RpcProcessError extends Error {
   readonly exitCode: number | null;
   readonly signal: string | null;
 
-  constructor(message: string, exitCode: number | null = null, signal: string | null = null) {
+  constructor(
+    message: string,
+    exitCode: number | null = null,
+    signal: string | null = null,
+  ) {
     super(message);
     this.name = "RpcProcessError";
     this.exitCode = exitCode;
