@@ -1,0 +1,50 @@
+{
+  "name": "@arc-v2/inference-client-rpc",
+  "version": "0.1.0",
+  "description": "Typed Bun/TypeScript RPC client for the ARC V2 Python Inference Client SDK.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "bun test"
+  },
+  "engines": {
+    "bun": ">=1.1.0",
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ARC-V2-AI/inference-client-rpc.git"
+  },
+  "homepage": "https://github.com/ARC-V2-AI/inference-client-rpc#readme",
+  "keywords": [
+    "arc-v2",
+    "inference",
+    "rpc",
+    "bun",
+    "typescript",
+    "agent",
+    "json-rpc"
+  ],
+  "bugs": {
+    "url": "https://github.com/ARC-V2-AI/inference-client-rpc/issues"
+  }
+}
