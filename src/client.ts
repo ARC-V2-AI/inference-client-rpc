@@ -112,10 +112,12 @@ export class ArcInferenceClient {
     ) => Promise<unknown>;
   };
   readonly runtime: {
+    isUp: () => Promise<boolean>;
     status: () => Promise<unknown>;
     capabilities: () => Promise<unknown>;
     version: () => Promise<unknown>;
     memory: () => Promise<unknown>;
+    config: () => Promise<RuntimeConnectionConfig>;
     clearCache: () => Promise<unknown>;
     processContent: (content: string, options?: {
       contentType?: string;
@@ -257,6 +259,14 @@ export class ArcInferenceClient {
         }),
     };
     this.runtime = {
+      isUp: async () => {
+        try {
+          await this.call("runtime.status");
+          return true;
+        } catch {
+          return false;
+        }
+      },
       status: async () => await this.call("runtime.status"),
       capabilities: async () => await this.call("runtime.capabilities"),
       version: async () => await this.call("runtime.version"),

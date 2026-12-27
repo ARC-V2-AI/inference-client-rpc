@@ -86,6 +86,15 @@ export class ArcInferenceClient {
             }),
         };
         this.runtime = {
+            isUp: async () => {
+                try {
+                    await this.call("runtime.status");
+                    return true;
+                }
+                catch {
+                    return false;
+                }
+            },
             status: async () => await this.call("runtime.status"),
             capabilities: async () => await this.call("runtime.capabilities"),
             version: async () => await this.call("runtime.version"),

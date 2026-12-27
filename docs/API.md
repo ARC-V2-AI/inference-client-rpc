@@ -127,6 +127,8 @@ forgetting, stats, persona entries and directives. Runtime methods expose
 `client.runtime.config()` returns the effective `runtime_url` and `runtime_port`
 used by the Python SDK. It reports the worker's configured target; ARC Code can
 use that value to present its own connection check and allow an override.
+`client.runtime.isUp()` checks `runtime.status` and returns a boolean. It works
+on the client directly, without creating an Agent.
 
 See the Python SDK's [RPC bridge protocol reference](https://github.com/ARC-V2-AI/inference-client/blob/main/docs/RPC_BRIDGE.md)
 for method names, framing, lifecycle and security details.

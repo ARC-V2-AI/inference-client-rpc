@@ -185,7 +185,7 @@ await agent.openSession(String((saved as { id: string }).id));
 | `startupTimeoutMs` | `10000` | Time allowed for the RPC handshake. |
 | `shutdownTimeoutMs` | `5000` | Time allowed for graceful shutdown before SIGTERM/SIGKILL fallback. |
 
-The Python worker reads the SDK's regular environment configuration, including `ARC_RUNTIME_URL`, `ARC_RUNTIME_API_KEY`, `ARC_MEMORY_URL`, `ARC_MEMORY_API_TOKEN`, and `ARC_SESSION_DB_PATH`. Use `runtimeUrl` when one ARC service must connect to a Runtime endpoint different from the inherited process configuration. `client.runtime.config()` reports the effective Runtime URL and port.
+The Python worker reads the SDK's regular environment configuration, including `ARC_RUNTIME_URL`, `ARC_RUNTIME_API_KEY`, `ARC_MEMORY_URL`, `ARC_MEMORY_API_TOKEN`, and `ARC_SESSION_DB_PATH`. Use `runtimeUrl` when one ARC service must connect to a Runtime endpoint different from the inherited process configuration. `client.runtime.config()` reports the effective Runtime URL and port, and `client.runtime.isUp()` checks availability without creating an Agent.
 
 ## Development
 

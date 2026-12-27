@@ -48,6 +48,7 @@ export declare class ArcInferenceClient {
         setDirective: (scope: string, key: string, content: string, options?: Record<string, unknown>) => Promise<unknown>;
     };
     readonly runtime: {
+        isUp: () => Promise<boolean>;
         status: () => Promise<unknown>;
         capabilities: () => Promise<unknown>;
         version: () => Promise<unknown>;
