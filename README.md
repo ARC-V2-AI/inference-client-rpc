@@ -179,12 +179,13 @@ await agent.openSession(String((saved as { id: string }).id));
 |---|---|---|
 | `command` | `uv` | Worker launcher executable. |
 | `args` | `[`"run"`, `"arc-inference-rpc"`]` | Arguments passed to the executable. |
+| `runtimeUrl` | unset | Explicit Runtime URL for this worker, including a non-default port. |
 | `cwd` | Current directory | Python uv project directory. |
 | `env` | Inherited environment | Additional environment variables for Runtime and Memory configuration. |
 | `startupTimeoutMs` | `10000` | Time allowed for the RPC handshake. |
 | `shutdownTimeoutMs` | `5000` | Time allowed for graceful shutdown before SIGTERM/SIGKILL fallback. |
 
-The Python worker reads the SDK's regular environment configuration, including `ARC_RUNTIME_URL`, `ARC_RUNTIME_API_KEY`, `ARC_MEMORY_URL`, `ARC_MEMORY_API_TOKEN`, and `ARC_SESSION_DB_PATH`.
+The Python worker reads the SDK's regular environment configuration, including `ARC_RUNTIME_URL`, `ARC_RUNTIME_API_KEY`, `ARC_MEMORY_URL`, `ARC_MEMORY_API_TOKEN`, and `ARC_SESSION_DB_PATH`. Use `runtimeUrl` when one ARC service must connect to a Runtime endpoint different from the inherited process configuration. `client.runtime.config()` reports the effective Runtime URL and port.
 
 ## Development
 

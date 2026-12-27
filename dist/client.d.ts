@@ -1,6 +1,8 @@
 import { ArcAgent, type AgentHandleOptions } from "./agent.js";
 import type { ProcessSpawnOptions, RpcEvent, RpcHandshake, SessionSummary } from "./types.js";
 export interface ArcInferenceClientOptions extends ProcessSpawnOptions {
+    /** Override the Runtime URL for this worker, including a non-default port. */
+    runtimeUrl?: string;
 }
 export declare class ArcInferenceClient {
     private readonly rpc;
@@ -50,6 +52,7 @@ export declare class ArcInferenceClient {
         capabilities: () => Promise<unknown>;
         version: () => Promise<unknown>;
         memory: () => Promise<unknown>;
+        config: () => Promise<import("./types.js").RuntimeConnectionConfig>;
     };
     private constructor();
     static spawn(options?: ArcInferenceClientOptions): Promise<ArcInferenceClient>;

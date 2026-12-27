@@ -37,6 +37,7 @@ export type {
   ProcessSpawnOptions,
   RpcEvent,
   RpcHandshake,
+  RuntimeConnectionConfig,
   RpcToolContext,
   RpcToolDefinition,
   SessionSummary,

@@ -183,6 +183,11 @@ export interface RpcHandshake {
     sdk_version: string;
     capabilities: string[];
 }
+/** Effective Runtime endpoint selected by the Python SDK configuration. */
+export interface RuntimeConnectionConfig {
+    runtime_url: string;
+    runtime_port: number | null;
+}
 export interface AgentCreateResult {
     agent_id: string;
     session_id: string | null;

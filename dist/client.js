@@ -90,11 +90,15 @@ export class ArcInferenceClient {
             capabilities: async () => await this.call("runtime.capabilities"),
             version: async () => await this.call("runtime.version"),
             memory: async () => await this.call("runtime.memory"),
+            config: async () => await this.call("runtime.config"),
         };
     }
     static async spawn(options = {}) {
         const command = options.command ?? "uv";
-        const args = options.args ?? ["run", "arc-inference-rpc"];
+        const args = [
+            ...(options.args ?? ["run", "arc-inference-rpc"]),
+            ...(options.runtimeUrl ? ["--runtime-url", options.runtimeUrl] : []),
+        ];
         const rpc = StdioRpcClient.spawn({
             command,
             args,

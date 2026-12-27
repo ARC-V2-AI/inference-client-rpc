@@ -21,6 +21,15 @@ await client.close();
 the protocol major version, and returns only after a compatible worker responds.
 The default command is `uv run arc-inference-rpc`. Standard output is reserved
 for protocol frames; the child stderr is inherited by the parent process.
+The worker uses the normal SDK environment configuration. If this service must
+use a different Runtime, pass an explicit URL including its port:
+
+```ts
+const client = await ArcInferenceClient.spawn({
+  runtimeUrl: "http://127.0.0.1:7852",
+});
+const endpoint = await client.runtime.config();
+```
 
 Client-level methods:
 
@@ -32,7 +41,7 @@ Client-level methods:
 | `client.info()` | Read the worker and SDK versions plus Agent count. |
 | `client.sessions.*` | Use the Python SDK's persistent SQLite session store. |
 | `client.memory.*` | Call the ARC Memory client hosted by the worker. |
-| `client.runtime.*` | Read Runtime status, capabilities, version and memory statistics. |
+| `client.runtime.*` | Read Runtime status, capabilities, version, memory statistics and the effective connection config. |
 | `client.close()` | Request graceful worker shutdown, close stdin and escalate to signals on timeout. |
 
 ## Create an Agent
@@ -114,6 +123,10 @@ curiosity, context building, retrieval, ingestion, remembering memories/facts/
 episodes/preferences/procedures, listing, reading, updating, archiving,
 forgetting, stats, persona entries and directives. Runtime methods expose
 `status`, `capabilities`, `version` and `memory`.
+
+`client.runtime.config()` returns the effective `runtime_url` and `runtime_port`
+used by the Python SDK. It reports the worker's configured target; ARC Code can
+use that value to present its own connection check and allow an override.
 
 See the Python SDK's [RPC bridge protocol reference](https://github.com/ARC-V2-AI/inference-client/blob/main/docs/RPC_BRIDGE.md)
 for method names, framing, lifecycle and security details.

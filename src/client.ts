@@ -10,13 +10,17 @@ import type {
   RpcEvent,
   RpcHandshake,
   RpcToolDefinition,
+  RuntimeConnectionConfig,
   SessionSummary,
   AudioTranscriptionResult,
   AudioSynthesisResult,
   AudioChunk,
 } from "./types.js";
 
-export interface ArcInferenceClientOptions extends ProcessSpawnOptions {}
+export interface ArcInferenceClientOptions extends ProcessSpawnOptions {
+  /** Override the Runtime URL for this worker, including a non-default port. */
+  runtimeUrl?: string;
+}
 
 export class ArcInferenceClient {
   private readonly rpc: StdioRpcClient;
@@ -257,6 +261,7 @@ export class ArcInferenceClient {
       capabilities: async () => await this.call("runtime.capabilities"),
       version: async () => await this.call("runtime.version"),
       memory: async () => await this.call("runtime.memory"),
+      config: async () => await this.call<RuntimeConnectionConfig>("runtime.config"),
       clearCache: async () => await this.call("runtime.clear_cache"),
       processContent: async (content, options = {}) =>
         await this.call("runtime.process_content", {
@@ -337,7 +342,10 @@ export class ArcInferenceClient {
     options: ArcInferenceClientOptions = {},
   ): Promise<ArcInferenceClient> {
     const command = options.command ?? "uv";
-    const args = options.args ?? ["run", "arc-inference-rpc"];
+    const args = [
+      ...(options.args ?? ["run", "arc-inference-rpc"]),
+      ...(options.runtimeUrl ? ["--runtime-url", options.runtimeUrl] : []),
+    ];
     const rpc = StdioRpcClient.spawn({
       command,
       args,
