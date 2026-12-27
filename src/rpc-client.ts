@@ -162,6 +162,10 @@ export class StdioRpcClient {
         void this.request("agent.cancel", { agent_id: params.agent_id }).catch(
           () => undefined,
         );
+      } else if (!completed && method === "audio.stream") {
+        void this.request("audio.cancel", { stream_id: id }).catch(
+          () => undefined,
+        );
       }
     }
   }

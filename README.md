@@ -150,12 +150,19 @@ await agent.addAttachmentReference({ uri: "arc://workspace/report.pdf", kind: "d
 const sessions = await arc.sessions.list({ limit: 20 });
 const memory = await arc.memory.retrieve("ARC Code architecture", { limit: 5 });
 const runtime = await arc.runtime.status();
+const transcript = await arc.audio.transcribe("meeting.wav");
+const speech = await arc.audio.synthesize("Hello from ARC.");
 
 // The client exposes the existing ARC Memory operations as typed methods:
 await arc.memory.remember("Project uses Bun and Python RPC", { namespace: "projects" });
 await arc.memory.rememberFact("ARC Code", "uses", "JSON-RPC over stdio");
 const memoryStats = await arc.memory.stats("projects");
 ```
+
+`arc.audio` mirrors the SDK audio resource for transcription, speech synthesis
+and provider inspection. `arc.inference.request()` exposes the SDK's underlying
+JSON Runtime request method for endpoints without a dedicated TypeScript
+wrapper. Binary audio results are returned as `Uint8Array` values.
 
 An Agent can persist and resume its own transcript:
 

@@ -11,6 +11,9 @@ import type {
   RpcHandshake,
   RpcToolDefinition,
   SessionSummary,
+  AudioTranscriptionResult,
+  AudioSynthesisResult,
+  AudioChunk,
 } from "./types.js";
 
 export interface ArcInferenceClientOptions extends ProcessSpawnOptions {}
@@ -109,6 +112,37 @@ export class ArcInferenceClient {
     capabilities: () => Promise<unknown>;
     version: () => Promise<unknown>;
     memory: () => Promise<unknown>;
+    clearCache: () => Promise<unknown>;
+    processContent: (content: string, options?: {
+      contentType?: string;
+      profile?: string;
+      compressionLevel?: number;
+      query?: string;
+    }) => Promise<unknown>;
+  };
+  /** Direct JSON access to any endpoint exposed by the configured Runtime. */
+  readonly inference: {
+    request: <T = unknown>(method: string, path: string, options?: {
+      jsonBody?: unknown;
+      params?: Record<string, unknown>;
+      headers?: Record<string, string>;
+    }) => Promise<T>;
+  };
+  readonly audio: {
+    transcribe: (audio: Uint8Array | ArrayBuffer | string, options?: {
+      filename?: string;
+      language?: string;
+    }) => Promise<AudioTranscriptionResult>;
+    synthesize: (text: string, options?: {
+      language?: string;
+      voice?: string;
+      responseFormat?: string;
+    }) => Promise<AudioSynthesisResult>;
+    stream: (text: string, options?: {
+      language?: string;
+      voice?: string;
+    }) => AsyncIterable<AudioChunk>;
+    providers: () => Promise<Record<string, unknown>>;
   };
 
   private constructor(
@@ -223,6 +257,79 @@ export class ArcInferenceClient {
       capabilities: async () => await this.call("runtime.capabilities"),
       version: async () => await this.call("runtime.version"),
       memory: async () => await this.call("runtime.memory"),
+      clearCache: async () => await this.call("runtime.clear_cache"),
+      processContent: async (content, options = {}) =>
+        await this.call("runtime.process_content", {
+          content,
+          content_type: options.contentType ?? "text",
+          profile: options.profile ?? "general",
+          compression_level: options.compressionLevel ?? 0,
+          ...(options.query ? { query: options.query } : {}),
+        }),
+    };
+    this.inference = {
+      request: async (method, path, options = {}) =>
+        await this.call("inference.request", {
+          method,
+          path,
+          ...(options.jsonBody !== undefined ? { json_body: options.jsonBody } : {}),
+          ...(options.params ? { params: options.params } : {}),
+          ...(options.headers ? { headers: options.headers } : {}),
+        }),
+    };
+    this.audio = {
+      transcribe: async (audio, options = {}) => {
+        let bytes: Uint8Array;
+        if (typeof audio === "string") {
+          const fs = await import("node:fs/promises");
+          bytes = new Uint8Array(await fs.readFile(audio));
+        } else if (audio instanceof ArrayBuffer) {
+          bytes = new Uint8Array(audio);
+        } else {
+          bytes = audio;
+        }
+        if (!bytes.byteLength) throw new TypeError("audio must not be empty");
+        if (bytes.byteLength > 20 * 1024 * 1024)
+          throw new RangeError("audio payload exceeds the 20 MiB limit");
+        const filename = options.filename ?? (typeof audio === "string" ? audio.split(/[\\/]/).pop() : "audio.wav");
+        return await this.call<AudioTranscriptionResult>("audio.transcribe", {
+          audio: Buffer.from(bytes).toString("base64"),
+          filename,
+          ...(options.language ? { language: options.language } : {}),
+        });
+      },
+      synthesize: async (text, options = {}) => {
+        const result = await this.call<Omit<AudioSynthesisResult, "audio"> & {
+          audio: { $type: "bytes"; encoding: "base64"; data: string };
+        }>("audio.synthesize", {
+          text,
+          ...(options.language ? { language: options.language } : {}),
+          ...(options.voice ? { voice: options.voice } : {}),
+          ...(options.responseFormat ? { response_format: options.responseFormat } : {}),
+        });
+        return { ...result, audio: Buffer.from(result.audio.data, "base64") };
+      },
+      stream: (text, options = {}) => {
+        const rpc = this.rpc;
+        const params = {
+          text,
+          ...(options.language ? { language: options.language } : {}),
+          ...(options.voice ? { voice: options.voice } : {}),
+        };
+        return (async function* (): AsyncGenerator<AudioChunk> {
+          for await (const item of rpc.stream("audio.stream", params)) {
+            if (item.kind !== "audio") continue;
+            const event = item.event;
+            const encoded = event.audio as { data?: string } | undefined;
+            if (!encoded?.data) throw new Error("RPC returned an invalid audio chunk");
+            yield {
+              ...event,
+              audio: Buffer.from(encoded.data, "base64"),
+            } as AudioChunk;
+          }
+        })();
+      },
+      providers: async () => await this.call("audio.providers"),
     };
   }
 

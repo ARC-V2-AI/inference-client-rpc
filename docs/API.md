@@ -118,6 +118,37 @@ forgetting, stats, persona entries and directives. Runtime methods expose
 See the Python SDK's [RPC bridge protocol reference](https://github.com/ARC-V2-AI/inference-client/blob/main/docs/RPC_BRIDGE.md)
 for method names, framing, lifecycle and security details.
 
+## Direct Runtime and audio APIs
+
+The client also exposes the SDK's general JSON request method for Runtime
+endpoints that do not have a dedicated TypeScript wrapper:
+
+```ts
+const models = await arc.inference.request("GET", "models");
+const tokens = await arc.inference.request("POST", "tokenize", {
+  jsonBody: { input: "Hello ARC" },
+});
+```
+
+Audio calls mirror the Python SDK's transcription, synthesis and provider
+inspection operations. Transcription accepts a local file path or in-memory
+bytes; synthesis returns audio bytes as a `Uint8Array`:
+
+```ts
+const transcript = await arc.audio.transcribe("meeting.wav", {
+  language: "en",
+});
+const speech = await arc.audio.synthesize("Hello from ARC.", {
+  voice: "default",
+  responseFormat: "wav",
+});
+const providers = await arc.audio.providers();
+```
+
+Audio transcription payloads are limited to 20 MiB, matching the SDK. The
+general Runtime request accepts JSON endpoints; binary/streaming responses
+require a dedicated bridge method.
+
 ## Error handling and security
 
 RPC failures reject the relevant Promise with `RpcError`, `RpcProtocolError`, or

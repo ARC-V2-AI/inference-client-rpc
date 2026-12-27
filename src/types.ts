@@ -282,3 +282,28 @@ export interface AgentResult {
   trace?: Record<string, unknown> | null;
   [key: string]: unknown;
 }
+
+export interface AudioTranscriptionResult {
+  text: string;
+  language: string;
+  provider: string;
+  sample_rate: number;
+  duration_s: number;
+}
+
+export interface AudioSynthesisResult {
+  audio: Uint8Array;
+  sample_rate: number | null;
+  provider: string;
+  voice: string;
+  content_type: string;
+}
+
+export interface AudioChunk {
+  audio: Uint8Array;
+  sample_rate: number;
+  provider: string;
+  voice: string;
+  text: string;
+  sequence: number;
+}
